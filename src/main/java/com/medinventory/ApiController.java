@@ -170,7 +170,8 @@ public class ApiController {
       result.put("stockCostValue",db.queryForObject("SELECT COALESCE(SUM(quantity*cost_price),0) FROM medicine WHERE cost_price IS NOT NULL",BigDecimal.class));
       result.put("medicinesMissingCost",db.queryForObject("SELECT COUNT(*) FROM medicine WHERE cost_price IS NULL",Integer.class));
       result.put("lowStockMedicines",db.queryForList("SELECT m.id,m.name,m.quantity,m.price,m.expiry_date,r.rack_name,r.row_name,r.shelf_name FROM medicine m LEFT JOIN rack r ON m.rack_id=r.id WHERE m.quantity<=10 ORDER BY m.quantity,m.name"));
-      result.put("expiringMedicines",db.queryForList("SELECT m.id,m.name,m.quantity,m.expiry_date,r.rack_name,r.row_name,r.shelf_name FROM medicine m LEFT JOIN rack r ON m.rack_id=r.id WHERE m.quantity>0 AND m.expiry_date IS NOT NULL AND m.expiry_date<=DATEADD('DAY',90,CURRENT_DATE) ORDER BY m.expiry_date,m.name"));
+      result.put("expiringMedicines",db.queryForList("SELECT m.id,m.name,m.quantity,m.expiry_date,r.rack_name,r.row_name,r.shelf_name FROM medicine m LEFT JOIN rack r ON m.rack_id=r.id WHERE m.quantity>0 AND m.expiry_date IS NOT NULL AND m.expiry_date<=? ORDER BY m.expiry_date,m.name",
+        Date.valueOf(LocalDate.now().plusDays(90))));
       LocalDate today=LocalDate.now(), week=today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)), month=today.withDayOfMonth(1);
       result.put("salesByWorker",db.queryForList("SELECT b.created_by AS user_id,COALESCE(u.display_name,'Unattributed') AS employee,"+
         "COUNT(CASE WHEN b.created_at>=? AND b.created_at<? THEN 1 END) AS day_bills,COALESCE(SUM(CASE WHEN b.created_at>=? AND b.created_at<? THEN b.total ELSE 0 END),0) AS day_sales,"+

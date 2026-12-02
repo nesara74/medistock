@@ -19,7 +19,7 @@ A starter web application where **Java + Spring Boot is the main application/bac
 - Owner dashboards show store-wide daily, weekly and monthly sales; worker-by-worker period totals; paginated store bill history; stock quantities and values; low-stock and 90-day expiry alerts; expenses; and net profit/loss.
 - Owners receive in-app notifications when medicine stock is added or replenished and can approve or reject workers' rack, row and shelf creation requests.
 - Purchase cost is recorded per medicine and snapshotted on bill items; operating expenses can be entered for net profit/loss reporting. P&L is marked incomplete when historical bill items have no cost snapshot.
-- H2 file database; data is stored in `./data/medical_inventory`.
+- Local runs use an H2 file database stored in `./data/medical_inventory`; deployments can use PostgreSQL via environment variables.
 
 ## Requirements
 - JDK 17 or newer
@@ -32,15 +32,19 @@ A starter web application where **Java + Spring Boot is the main application/bac
 4. Run `src/main/java/com/medinventory/MedicalInventoryApplication.java`.
 5. Open `http://localhost:8080`.
 
-## Deploy on Render
+## Deploy on Vercel
 
-This application needs a Java server; GitHub Pages cannot run its Spring Boot backend. The included `Dockerfile` and `render.yaml` configure a Render web service with a persistent disk for the H2 database.
+The app runs as a Docker container using the included `Dockerfile` and Vercel's beta Container Runtime. Because Vercel container files are not durable storage, configure a managed PostgreSQL database; the H2 file database is for local development.
 
-1. Push this repository to GitHub.
-2. In Render, choose **New → Blueprint**, connect this repository, and apply the `render.yaml` configuration.
-3. Wait for the service to finish deploying, then open its `onrender.com` URL. The inventory UI and API are served together.
+1. Push this repository to GitHub and import it into Vercel. If prompted for a framework, select **Container**.
+2. Create or connect a PostgreSQL database through Vercel Marketplace (for example, Neon).
+3. Add these environment variables to the Vercel project:
+   - `SPRING_DATASOURCE_URL`: JDBC URL such as `jdbc:postgresql://<host>:5432/<database>?sslmode=require`
+   - `SPRING_DATASOURCE_USERNAME`: database username
+   - `SPRING_DATASOURCE_PASSWORD`: database password
+4. Deploy the project and generate a Vercel domain. The UI and API are served by the same app.
 
-The Render configuration uses a paid Starter service and a 1 GB persistent disk. Keep the disk mounted at `/app/data`; otherwise saved inventory can be lost when the service restarts or redeploys. The service uses the same demo accounts and sample data as a fresh local run. Do not use the public demo with real inventory or sensitive information: the demo credentials and password hashing are not suitable for production.
+Keep database credentials in Vercel environment variables, not in GitHub. PostgreSQL keeps inventory and accounts when users log out or Vercel restarts the container. A fresh database is initialized with the demo accounts and sample data. Do not use the public demo with real inventory or sensitive information: the demo credentials and password hashing are not suitable for production. Vercel's Container Runtime is in beta and usage or database-provider charges may apply.
 
 ## First login
 - Username: `owner`
@@ -56,4 +60,4 @@ Change the demo passwords before using this beyond a classroom demonstration. Cr
 - This is a classroom project starter, not a production pharmacy/POS system.
 - The included password hashing is a simple demo implementation and should be replaced with a modern password encoder (for example BCrypt/Argon2) before real deployment.
 - Add validation, audit logs, backups, invoice printing, tax rules and stronger authentication before real store use.
-- Keep the `data` folder safe; it contains your local database.
+- Keep the local `data` folder safe; it contains your development database.
