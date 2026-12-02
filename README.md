@@ -32,6 +32,16 @@ A starter web application where **Java + Spring Boot is the main application/bac
 4. Run `src/main/java/com/medinventory/MedicalInventoryApplication.java`.
 5. Open `http://localhost:8080`.
 
+## Deploy on Render
+
+This application needs a Java server; GitHub Pages cannot run its Spring Boot backend. The included `Dockerfile` and `render.yaml` configure a Render web service with a persistent disk for the H2 database.
+
+1. Push this repository to GitHub.
+2. In Render, choose **New → Blueprint**, connect this repository, and apply the `render.yaml` configuration.
+3. Wait for the service to finish deploying, then open its `onrender.com` URL. The inventory UI and API are served together.
+
+The Render configuration uses a paid Starter service and a 1 GB persistent disk. Keep the disk mounted at `/app/data`; otherwise saved inventory can be lost when the service restarts or redeploys. The service uses the same demo accounts and sample data as a fresh local run. Do not use the public demo with real inventory or sensitive information: the demo credentials and password hashing are not suitable for production.
+
 ## First login
 - Username: `owner`
 - Password: `owner123`
